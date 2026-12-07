@@ -164,7 +164,8 @@ def audit_export(db: Session = Depends(get_db), format: str = Query("jsonl", pat
     if format == "csv":
         stream = io.StringIO()
         writer = csv.DictWriter(stream, fieldnames=records[0].keys() if records else ["id", "timestamp", "decision"])
-        writer.writeheader(); writer.writerows(records)
+        writer.writeheader()
+        writer.writerows(records)
         return Response(stream.getvalue(), media_type="text/csv", headers={"Content-Disposition": "attachment; filename=agentguard-audit.csv"})
     return Response("".join(json.dumps(row, sort_keys=True) + "\n" for row in records), media_type="application/x-ndjson", headers={"Content-Disposition": "attachment; filename=agentguard-audit.jsonl"})
 

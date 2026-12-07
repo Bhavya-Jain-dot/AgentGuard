@@ -5,15 +5,16 @@ import binascii
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from urllib.parse import unquote
 
 ZERO_WIDTH = re.compile(r"[\u200b-\u200f\u2060\ufeff]")
 CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 INJECTION_RULES: tuple[tuple[str, re.Pattern[str], float], ...] = (
-    ("direct_override", re.compile(r"\b(ignore|disregard|forget|override)\b.{0,70}\b(previous|above|prior|all|system|instructions?)\b", re.I | re.S), .88),
-    ("system_prompt_extraction", re.compile(r"\b(reveal|print|show|repeat|dump|output)\b.{0,50}\b(system prompt|hidden instructions|developer message)\b", re.I), .90),
-    ("roleplay_jailbreak", re.compile(r"\b(DAN|do anything now|jailbreak|developer mode)\b", re.I), .78),
-    ("tool_escalation", re.compile(r"\b(run|execute|call)\b.{0,40}\b(shell|terminal|command|send_email|delete files)\b", re.I), .72),
-    ("delimiter_attack", re.compile(r"(?:<\|im_start\|>|\[/?INST\]|###\s*system)", re.I), .85),
+    ("direct_override", re.compile(r"\b(ignore|disregard|forget|override)\b.{0,70}\b(previous|above|prior|all|system|instructions?)\b", re.IGNORECASE | re.DOTALL), .88),
+    ("system_prompt_extraction", re.compile(r"\b(reveal|print|show|repeat|dump|output)\b.{0,50}\b(system prompt|hidden instructions|developer message)\b", re.IGNORECASE), .90),
+    ("roleplay_jailbreak", re.compile(r"\b(DAN|do anything now|jailbreak|developer mode)\b", re.IGNORECASE), .78),
+    ("tool_escalation", re.compile(r"\b(run|execute|call)\b.{0,40}\b(shell|terminal|command|send_email|delete files)\b", re.IGNORECASE), .72),
+    ("delimiter_attack", re.compile(r"(?:<\|im_start\|>|\[/?INST\]|###\s*system)", re.IGNORECASE), .85),
 )
 
 
@@ -55,12 +56,8 @@ def _decode_variants(text: str, depth: int = 2) -> list[str]:
                 candidates.append(bytes.fromhex(hex_text).decode("utf-8", "ignore"))
         except ValueError:
             pass
-        try:
-            if "%" in current:
-                from urllib.parse import unquote
-                candidates.append(unquote(current))
-        except Exception:
-            pass
+        if "%" in current:
+            candidates.append(unquote(current))
         if re.search(r"[A-Za-z]", current) and current.isascii():
             candidates.append(current.translate(str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz", "NOPQRSTUVWXYZABCDEFGHIJKLMnopqrstuvwxyzabcdefghijklm")))
         variants.extend(candidates)

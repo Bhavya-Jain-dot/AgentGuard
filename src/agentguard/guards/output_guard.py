@@ -3,17 +3,17 @@
 import re
 from dataclasses import dataclass
 
-EMAIL = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.I)
+EMAIL = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNORECASE)
 PHONE = re.compile(r"(?<!\w)(?:\+?\d[\d ()-]{8,}\d)(?!\w)")
 SSN = re.compile(r"\b\d{3}-\d{2}-\d{4}\b")
 SECRET_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("private_key", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")),
     ("aws_access_key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
     ("github_token", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b")),
-    ("api_key", re.compile(r"\b(?:sk-[A-Za-z0-9_-]{20,}|api[_-]?key\s*[:=]\s*['\"]?)[A-Za-z0-9_-]{16,}", re.I)),
+    ("api_key", re.compile(r"\b(?:sk-[A-Za-z0-9_-]{20,}|api[_-]?key\s*[:=]\s*['\"]?)[A-Za-z0-9_-]{16,}", re.IGNORECASE)),
     ("jwt", re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,}\b")),
 )
-URL = re.compile(r"https?://[^\s<>\"')]+", re.I)
+URL = re.compile(r"https?://[^\s<>\"')]+", re.IGNORECASE)
 
 
 @dataclass(slots=True)
@@ -51,5 +51,5 @@ def scan_output(text: str, *, allowed_domains: list[str] | None = None, action: 
             reasons.append("Link to a non-allowlisted domain removed")
             ids.append("egress_domain")
     # Strip query strings that can carry data, even on allowed destinations.
-    result = re.sub(r"(https?://[^\s?<>\"')]+)\?[^\s<>\"')]+", r"\1", result, flags=re.I)
+    result = re.sub(r"(https?://[^\s?<>\"')]+)\?[^\s<>\"')]+", r"\1", result, flags=re.IGNORECASE)
     return OutputResult(result, False, reasons, ids)

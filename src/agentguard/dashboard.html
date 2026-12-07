@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AgentGuard | Security Console</title>
+  <style>
+    :root{color-scheme:dark;--bg:#10141d;--panel:#191f2b;--line:#2a3444;--muted:#99a5b7;--text:#eef3fa;--green:#56d6a0;--red:#ff727e;--amber:#f3bd62;--blue:#81aaff}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 420px at 85% -10%,#213652 0,transparent 65%),var(--bg);color:var(--text);font:15px/1.5 Inter,Segoe UI,system-ui,sans-serif}
+    header{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5vw;background:#111722c9;position:sticky;top:0;backdrop-filter:blur(12px)}
+    .brand{display:flex;gap:12px;align-items:center;font-weight:700;font-size:18px;letter-spacing:.2px}.mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#63ddb1,#4f83ee);display:grid;place-items:center;color:#0b1820;font-weight:900}
+    .status{color:var(--green);font-size:13px}.status:before{content:"";display:inline-block;background:currentColor;width:8px;height:8px;border-radius:50%;margin-right:8px;box-shadow:0 0 12px currentColor}
+    main{max-width:1200px;margin:auto;padding:42px 28px 70px}.eyebrow{color:var(--blue);font-size:11px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase}h1{font-size:32px;margin:7px 0 5px;letter-spacing:-.7px}.sub{color:var(--muted);margin:0 0 30px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}.card{background:linear-gradient(145deg,#1c2431,#171d28);border:1px solid var(--line);border-radius:14px;padding:19px;box-shadow:0 12px 28px #0002}.metric-label{font-size:12px;color:var(--muted)}.metric{font-size:28px;font-weight:700;margin-top:8px}.good{color:var(--green)}.warning{color:var(--amber)}.section{margin-top:26px}.section-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}.section h2{font-size:16px;margin:0}.actions{display:flex;gap:9px}button,.link{border:1px solid var(--line);background:#222c3a;color:var(--text);border-radius:8px;padding:9px 13px;cursor:pointer;text-decoration:none;font:inherit;font-size:13px}button:hover,.link:hover{border-color:#6689bd;background:#28374a}button.primary{background:#3078e6;border-color:#3078e6;font-weight:600}table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:var(--muted);font-weight:500;padding:11px 12px;border-bottom:1px solid var(--line)}td{padding:12px;border-bottom:1px solid #252e3b}tr:last-child td{border:0}.pill{border-radius:20px;padding:4px 8px;font-size:11px;background:#22392f;color:var(--green)}.pill.block{background:#43272d;color:var(--red)}.pill.sanitize{background:#413622;color:var(--amber)}.empty{padding:28px;color:var(--muted);text-align:center}.lower{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}.mono{font:12px ui-monospace,Consolas,monospace;color:#b5c4d9;word-break:break-all}.footer{margin-top:22px;color:var(--muted);font-size:12px}.toast{position:fixed;bottom:20px;right:20px;background:#263448;padding:12px 16px;border-radius:9px;display:none}
+    @media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.lower{grid-template-columns:1fr}}@media(max-width:520px){header{padding:0 18px}main{padding:30px 16px}.grid{grid-template-columns:1fr 1fr;gap:9px}.card{padding:14px}.metric{font-size:23px}.section-head{align-items:flex-start;gap:10px;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <header><div class="brand"><div class="mark">A</div>AgentGuard <span style="color:#8390a3;font-weight:400">/ Console</span></div><div class="status" id="health">Connecting</div></header>
+  <main>
+    <div class="eyebrow">Runtime security overview</div><h1>Gateway activity</h1><p class="sub">A live view of guarded requests, policy decisions, and audit integrity.</p>
+    <div class="grid">
+      <div class="card"><div class="metric-label">AUDIT EVENTS</div><div class="metric" id="event-count">—</div></div>
+      <div class="card"><div class="metric-label">BLOCKED</div><div class="metric" id="block-count">—</div></div>
+      <div class="card"><div class="metric-label">SANITIZED</div><div class="metric" id="sanitize-count">—</div></div>
+      <div class="card"><div class="metric-label">CHAIN INTEGRITY</div><div class="metric good" id="integrity">Checking</div></div>
+    </div>
+    <section class="section card"><div class="section-head"><h2>Recent decisions</h2><div class="actions"><button id="refresh">Refresh</button><a class="link" href="/docs" target="_blank" rel="noreferrer">API docs ↗</a></div></div><div style="overflow:auto"><table><thead><tr><th>TIME</th><th>STAGE</th><th>AGENT</th><th>DECISION</th><th>RISK</th><th>RULE</th></tr></thead><tbody id="events"><tr><td colspan="6" class="empty">Loading activity…</td></tr></tbody></table></div></section>
+    <div class="lower section">
+      <section class="card"><div class="section-head"><h2>Policy profile</h2><button id="policy-refresh">Load policy</button></div><p class="sub" style="margin:0 0 12px">Default profile: <code>default-agent</code>. Unknown tools are denied.</p><pre class="mono" id="policy">Policy is loaded from agentguard.yaml.</pre></section>
+      <section class="card"><div class="section-head"><h2>Audit verification</h2><button class="primary" id="verify">Verify chain</button></div><div id="verify-result" class="mono">Check the append-only hash chain for edits or missing links.</div><div class="actions" style="margin-top:18px"><a class="link" href="/v1/audit/export?format=jsonl">Export JSONL</a><a class="link" href="/v1/audit/export?format=csv">Export CSV</a></div></section>
+    </div>
+    <div class="footer">AgentGuard local console · API requests follow the server's configured development or production authentication mode.</div>
+  </main><div class="toast" id="toast"></div>
+  <script>
+    const api='/v1';const byId=id=>document.getElementById(id);const fmt=t=>t?new Date(t).toLocaleString():'';
+    function toast(message){const el=byId('toast');el.textContent=message;el.style.display='block';setTimeout(()=>el.style.display='none',2600)}
+    async function load(){try{const [health,events]=await Promise.all([fetch('/healthz'),fetch(api+'/audit?limit=100')]);if(!health.ok)throw Error('Gateway unavailable');byId('health').textContent='Gateway online';if(!events.ok)throw Error('Authentication required or audit unavailable');const data=await events.json();byId('event-count').textContent=data.length;byId('block-count').textContent=data.filter(x=>x.decision==='block'||x.decision==='deny').length;byId('sanitize-count').textContent=data.filter(x=>x.decision==='sanitize').length;byId('events').innerHTML=data.slice(0,25).map(e=>`<tr><td>${fmt(e.timestamp)}</td><td>${e.stage}</td><td>${e.agent_id}</td><td><span class="pill ${e.decision==='block'||e.decision==='deny'?'block':e.decision==='sanitize'?'sanitize':''}">${e.decision}</span></td><td>${Number(e.risk_score).toFixed(2)}</td><td>${e.rule_id||'—'}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">No activity yet. Try the chat endpoint or guard API.</td></tr>'}catch(e){byId('health').textContent='Gateway unavailable';byId('events').innerHTML=`<tr><td colspan="6" class="empty">${e.message}. Start the API and retry.</td></tr>`}}
+    async function verify(){byId('verify-result').textContent='Verifying…';try{const r=await fetch(api+'/audit/verify');const d=await r.json();byId('integrity').textContent=d.valid?'Verified':'Tampered';byId('integrity').className='metric '+(d.valid?'good':'warning');byId('verify-result').textContent=d.valid?`Valid chain · ${d.count} events`:`Invalid at event ${d.first_broken_id}: ${d.reason}`;toast(d.valid?'Audit chain verified':'Audit chain verification failed')}catch(e){byId('verify-result').textContent='Could not verify audit chain: '+e.message}}
+    async function policy(){try{const r=await fetch(api+'/policies/default-agent');if(!r.ok)throw Error('Policy endpoint unavailable');byId('policy').textContent=JSON.stringify(await r.json(),null,2)}catch(e){byId('policy').textContent=e.message}}
+    byId('refresh').onclick=load;byId('verify').onclick=verify;byId('policy-refresh').onclick=policy;load();verify();
+  </script>
+</body>
+</html>

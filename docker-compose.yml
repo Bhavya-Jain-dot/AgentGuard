@@ -1,0 +1,16 @@
+services:
+  gateway:
+    build: .
+    ports: ["8000:8000"]
+    env_file: .env
+    environment:
+      AGENTGUARD_DATABASE_URL: sqlite:////data/agentguard.db
+      AGENTGUARD_POLICY_PATH: /app/agentguard.yaml
+    volumes: ["agentguard-data:/data"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+volumes:
+  agentguard-data:

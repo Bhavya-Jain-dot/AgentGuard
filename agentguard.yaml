@@ -1,0 +1,31 @@
+version: 1
+default_action: deny
+agents:
+  default-agent:
+    mode: enforce
+    thresholds: {sanitize: 0.55, block: 0.85}
+    rules:
+      - id: allow-search
+        tool: web_search
+        action: allow
+        roles: [user, analyst, admin]
+      - id: internal-email-approval
+        tool: send_email
+        action: require_approval
+        roles: [analyst, admin]
+        conditions:
+          recipient_domain_allowlist: [company.example]
+          deny_if_tainted_args: true
+        reason: Email requires human approval
+      - id: sql-readonly
+        tool: run_sql
+        action: allow
+        roles: [analyst, admin]
+        conditions:
+          statement_type: SELECT
+          max_rows: 100
+      - id: no-shell
+        tool: run_shell
+        action: deny
+        roles: [user, analyst, admin]
+        reason: Shell access is not permitted for this agent
